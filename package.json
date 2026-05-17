@@ -1,0 +1,53 @@
+{
+  "name": "personal-finance-tracking-app",
+  "version": "1.0.0",
+  "description": "A complete web-based personal finance tracking application with React frontend and Node.js backend",
+  "main": "index.js",
+  "scripts": {
+    "install-backend": "cd backend && npm install",
+    "install-frontend": "cd frontend && npm install",
+    "install-all": "npm run install-backend && npm run install-frontend",
+    "start-backend": "cd backend && npm start",
+    "start-frontend": "cd frontend && npm start",
+    "dev-backend": "cd backend && npm run dev",
+    "dev-frontend": "cd frontend && npm start",
+    "build-frontend": "cd frontend && npm run build",
+    "sample-data": "cd backend && node scripts/createSampleData.js create",
+    "reset-data": "cd backend && node scripts/createSampleData.js reset",
+    "clear-data": "cd backend && node scripts/createSampleData.js clear",
+    "setup": "npm run install-all && npm run sample-data",
+    "dev": "concurrently \"npm run dev-backend\" \"npm run dev-frontend\"",
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "start": "node backend/server.js",
+    "heroku-postbuild": "npm run build-frontend"
+  },
+  "keywords": [
+    "personal-finance",
+    "expense-tracker",
+    "income-tracker",
+    "financial-management",
+    "react",
+    "nodejs",
+    "mongodb",
+    "express",
+    "tailwindcss",
+    "chartjs"
+  ],
+  "author": "Your Name",
+  "license": "MIT",
+  "devDependencies": {
+    "concurrently": "^8.2.0"
+  },
+  "engines": {
+    "node": ">=14.0.0",
+    "npm": ">=6.0.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/yourusername/personal-finance-app.git"
+  },
+  "bugs": {
+    "url": "https://github.com/yourusername/personal-finance-app/issues"
+  },
+  "homepage": "https://github.com/yourusername/personal-finance-app#readme"
+}
