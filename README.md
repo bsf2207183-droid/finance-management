@@ -1,209 +1,247 @@
-# Personal Finance Tracking Web Application
+# Finance Management App
 
-A complete web-based system for tracking income and expenses with charts, reports, and PDF export functionality.
+A full-stack personal finance tracking application built with **React** (frontend) and **FastAPI + Python** (backend), using **MongoDB** as the database.
 
-## Technology Stack
+---
 
-- **Frontend**: React.js with React Router
-- **Backend**: Node.js with Express.js
-- **Database**: MongoDB with Mongoose
-- **Authentication**: JWT (JSON Web Tokens)
-- **Charts**: Chart.js with react-chartjs-2
-- **PDF Export**: jsPDF
-- **Styling**: Tailwind CSS
-- **State Management**: React Context API
+## Tech Stack
+
+| Layer     | Technology                                      |
+|-----------|-------------------------------------------------|
+| Frontend  | React 18, Tailwind CSS, Chart.js, React Router  |
+| Backend   | Python, FastAPI, Uvicorn                        |
+| Database  | MongoDB (via Motor async driver)                |
+| Auth      | JWT (python-jose), bcrypt (passlib)             |
+| AI Chat   | OpenAI GPT-3.5-turbo                            |
+
+---
 
 ## Features
 
-### Authentication
-- User registration and login
-- Password hashing with bcrypt
-- JWT token-based authentication
-- Protected routes
+- **Authentication** — Register, login, JWT-protected routes
+- **Income Tracking** — Add, edit, delete income with categories (Salary, Freelance, Business, etc.), recurring support
+- **Expense Tracking** — Add, edit, delete expenses with categories, payment methods, recurring support
+- **Dashboard** — Financial overview with mood indicator, stat cards, charts, smart insights, budget tracker, and recent transactions timeline
+- **Reports & Analytics** — Summary, monthly, yearly, and category reports with Chart.js visualizations; export to CSV and PDF
+- **AI Chatbot** — Rule-based assistant for app navigation + OpenAI-powered financial advice using your real data
+- **Profile Management** — Update name, currency (USD/EUR/GBP/INR/PKR/CAD/AUD/JPY), monthly budget limit, change password, delete account
 
-### Dashboard
-- Total income and expenses overview
-- Current balance calculation
-- Monthly and yearly summaries
-- Recent transactions display
-
-### Income & Expense Management
-- Add, edit, delete income/expense records
-- Category-based organization
-- Date-based tracking and filtering
-
-### Reports & Charts
-- Monthly/yearly income and expense reports
-- Category-wise expense analysis
-- Visual charts (Bar, Pie, Line)
-- Income vs expense comparison
-
-### Export Features
-- PDF report generation
-- CSV data export
-
-### Profile & Settings
-- User profile management
-- Password change functionality
-- Currency settings
-- Monthly budget limits
+---
 
 ## Project Structure
 
 ```
-personal-finance-app/
+finance-management/
 ├── backend/
-│   ├── config/
-│   ├── controllers/
-│   ├── middleware/
-│   ├── models/
 │   ├── routes/
-│   ├── utils/
-│   └── server.js
+│   │   ├── auth.py          # Register, login, /me, logout
+│   │   ├── users.py         # Profile, password, stats
+│   │   ├── expenses.py      # CRUD + category/monthly summaries
+│   │   ├── income.py        # CRUD + category summaries
+│   │   ├── reports.py       # Summary, monthly, yearly, category, balance-trend
+│   │   └── chat.py          # AI chatbot (OpenAI GPT-3.5)
+│   ├── main.py              # FastAPI app, CORS, error handlers
+│   ├── auth.py              # JWT creation & verification, bcrypt
+│   ├── config.py            # Pydantic settings (reads .env)
+│   ├── database.py          # Motor async MongoDB client
+│   ├── models.py            # Pydantic request/response models
+│   ├── utils.py             # MongoDB document serializer
+│   ├── requirements.txt
+│   ├── .env                 # Your local env (not committed)
+│   └── .env.example
 ├── frontend/
-│   ├── public/
 │   ├── src/
-│   │   ├── components/
-│   │   ├── context/
-│   │   ├── pages/
-│   │   ├── services/
-│   │   └── utils/
-│   └── package.json
+│   │   ├── pages/           # Login, Register, Dashboard, Income, Expenses, Reports, Profile
+│   │   ├── components/      # Layout, ChatBot, Charts, ProtectedRoute, etc.
+│   │   ├── context/         # AuthContext, FinanceContext
+│   │   ├── services/        # api.js (axios instance + all API calls)
+│   │   └── utils/           # helpers.js (formatCurrency, exportToCSV, etc.)
+│   ├── package.json
+│   └── tailwind.config.js
+├── package.json             # Root scripts for running both servers
 └── README.md
 ```
 
-## Setup Instructions
+---
 
-### Prerequisites
-- Node.js (v14 or higher)
-- MongoDB (local or cloud)
-- npm or yarn
+## Prerequisites
 
-### Backend Setup
-1. Navigate to backend directory: `cd backend`
-2. Install dependencies: `npm install`
-3. Create `.env` file with required environment variables
-4. Start the server: `npm run dev`
+- **Python 3.10+**
+- **Node.js 14+** and npm
+- **MongoDB** running on `localhost:27017`
 
-### Frontend Setup
-1. Navigate to frontend directory: `cd frontend`
-2. Install dependencies: `npm install`
-3. Start the development server: `npm start`
+---
 
-### Environment Variables
-Create a `.env` file in the backend directory:
+## Setup & Running
+
+### 1. Start MongoDB
+
+MongoDB must be running before starting the backend.
+
+**Windows (if installed as a service):**
+```bash
+net start MongoDB
 ```
-NODE_ENV=development
+
+**Windows (manual, if service config is broken):**
+```bash
+"C:\Program Files\MongoDB\Server\8.2\bin\mongod.exe" --dbpath C:\data\db --port 27017
+```
+
+**macOS:**
+```bash
+brew services start mongodb-community
+```
+
+**Linux:**
+```bash
+sudo systemctl start mongod
+```
+
+### 2. Backend
+
+```bash
+cd backend
+
+# Install dependencies (first time only)
+pip install -r requirements.txt
+
+# Copy and configure environment
+cp .env.example .env
+# Edit .env — set JWT_SECRET and optionally OPENAI_API_KEY
+
+# Start the dev server
+python -m uvicorn main:app --reload --port 5000
+```
+
+Backend runs at: http://localhost:5000  
+API docs (auto-generated): http://localhost:5000/docs
+
+### 3. Frontend
+
+```bash
+cd frontend
+
+# Install dependencies (first time only)
+npm install
+
+# Start the dev server
+npm start
+```
+
+Frontend runs at: http://localhost:3000
+
+---
+
+## Environment Variables
+
+Copy `backend/.env.example` to `backend/.env` and fill in:
+
+```env
 PORT=5000
 MONGODB_URI=mongodb://localhost:27017/personal-finance
-JWT_SECRET=your-secret-key
+JWT_SECRET=your-super-secret-jwt-key-here
+JWT_EXPIRE_DAYS=30
+OPENAI_API_KEY=your-openai-api-key-here   # optional, enables AI chat
+FRONTEND_URL=http://localhost:3000
 ```
+
+> The AI chatbot works without an OpenAI key — it falls back to rule-based responses. To enable GPT-powered financial advice, add a valid `OPENAI_API_KEY`.
+
+---
 
 ## API Endpoints
 
-### Authentication
-- POST /api/auth/register - User registration
-- POST /api/auth/login - User login
+### Auth — `/api/auth`
+| Method | Path        | Description              | Auth |
+|--------|-------------|--------------------------|------|
+| POST   | /register   | Create account           | No   |
+| POST   | /login      | Login, returns JWT token | No   |
+| GET    | /me         | Get current user         | Yes  |
+| POST   | /logout     | Logout                   | Yes  |
 
-### Users
-- GET /api/users/profile - Get user profile
-- PUT /api/users/profile - Update user profile
-- PUT /api/users/password - Change password
+### Users — `/api/users`
+| Method | Path      | Description              | Auth |
+|--------|-----------|--------------------------|------|
+| GET    | /profile  | Get profile              | Yes  |
+| PUT    | /profile  | Update name/currency/budget | Yes |
+| PUT    | /password | Change password          | Yes  |
+| DELETE | /account  | Deactivate account       | Yes  |
+| GET    | /stats    | All-time & monthly stats | Yes  |
 
-### Income
-- GET /api/income - Get all income records
-- POST /api/income - Create income record
-- PUT /api/income/:id - Update income record
-- DELETE /api/income/:id - Delete income record
+### Income — `/api/income`
+| Method | Path                   | Description                  | Auth |
+|--------|------------------------|------------------------------|------|
+| GET    | /                      | List income (paginated)      | Yes  |
+| POST   | /                      | Create income record         | Yes  |
+| GET    | /{id}                  | Get single record            | Yes  |
+| PUT    | /{id}                  | Update record                | Yes  |
+| DELETE | /{id}                  | Delete record                | Yes  |
+| GET    | /categories/list       | List income categories       | Yes  |
+| GET    | /summary/category      | Totals grouped by category   | Yes  |
 
-### Expenses
-- GET /api/expenses - Get all expense records
-- POST /api/expenses - Create expense record
-- PUT /api/expenses/:id - Update expense record
-- DELETE /api/expenses/:id - Delete expense record
+### Expenses — `/api/expenses`
+| Method | Path                      | Description                    | Auth |
+|--------|---------------------------|--------------------------------|------|
+| GET    | /                         | List expenses (paginated)      | Yes  |
+| POST   | /                         | Create expense record          | Yes  |
+| GET    | /{id}                     | Get single record              | Yes  |
+| PUT    | /{id}                     | Update record                  | Yes  |
+| DELETE | /{id}                     | Delete record                  | Yes  |
+| GET    | /categories/list          | List expense categories        | Yes  |
+| GET    | /summary/category         | Totals grouped by category     | Yes  |
+| GET    | /summary/monthly/{year}   | Monthly totals for a year      | Yes  |
 
-### Reports
-- GET /api/reports/summary - Get financial summary
-- GET /api/reports/monthly/:year/:month - Get monthly report
-- GET /api/reports/yearly/:year - Get yearly report
-- GET /api/reports/category - Get category-wise report
+### Reports — `/api/reports`
+| Method | Path                    | Description                    | Auth |
+|--------|-------------------------|--------------------------------|------|
+| GET    | /summary                | Financial summary              | Yes  |
+| GET    | /monthly/{year}/{month} | Monthly report with daily data | Yes  |
+| GET    | /yearly/{year}          | Yearly report with monthly data| Yes  |
+| GET    | /category               | Category breakdown             | Yes  |
+| GET    | /balance-trend          | Balance trend over time        | Yes  |
 
-## Usage
+### Chat — `/api/chat`
+| Method | Path | Description                        | Auth |
+|--------|------|------------------------------------|------|
+| POST   | /    | Send message to AI assistant       | Yes  |
 
-1. Register a new account or login with existing credentials
-2. Add your income and expense records
-3. View dashboard for quick overview
-4. Generate reports and charts for analysis
-5. Export data as PDF or CSV
-6. Manage profile and settings
-
-## Deployment
-
-To put the application online, you need to host both the backend API and the frontend build. Below is a generic workflow, and an example using Heroku.
-
-### General Steps
-
-1. **Build the frontend**
-   ```bash
-   cd frontend
-   npm install            # if not already installed
-   npm run build
-   ```
-   This creates a `build` folder with static files.
-
-2. **Configure backend for production**
-   - Ensure `backend/server.js` contains logic to serve the React build (it already does in this repo).
-   - The code also sets `app.set('trust proxy', 1)` when in production so that
-     rate limiting and secure cookies work correctly behind a proxy.
-   - Set environment variables (`NODE_ENV=production`, `PORT`, `MONGODB_URI`, `JWT_SECRET`).
-   - Optionally specify `FRONTEND_URL` (e.g. `https://app.example.com`) so
-     CORS can whitelist it; otherwise the default domain is used.
-   - Update CORS origin to your frontend domain if using separate hosts.
-
-3. **Use a hosted MongoDB** (Atlas, etc.) and update `MONGODB_URI` accordingly.
-
-4. **Choose a hosting provider** (Heroku, Render, Vercel/Netlify+API, DigitalOcean, AWS, etc.).
-   - If using a single service for both API and frontend (Heroku/Render), deploy the entire repo and the server will serve the build.
-   - If deploying frontend separately (Netlify/Vercel), point `api.js` in `frontend/src/services` to the deployed API URL.
-
-5. **Deploy and verify**.
-
-### Example: Heroku
-
-```bash
-# from repo root
-heroku login
-heroku create my-finance-app
-# set config vars
-heroku config:set NODE_ENV=production PORT=5000 \
-  MONGODB_URI="<your-atlas-uri>" JWT_SECRET="<secret>"
-
-# commit any changes and push
-git add .
-git commit -m "prepare for heroku deploy"
-git push heroku main
-
-# build will run automatically (Heroku detects Node.js)
-# seed sample data if needed
-heroku run "npm run sample-data" --app my-finance-app
-
-# open the app
-heroku open
+### Health
+```
+GET /api/health  →  { "success": true, "message": "Finance Management API is running" }
 ```
 
-If you prefer using separate service for frontend, deploy the build folder to Netlify/Vercel and update the API endpoint in `frontend/src/services/api.js`.
+---
 
-### Custom Domain & SSL
+## Root npm Scripts
 
-Most providers let you configure a custom domain and issue a free HTTPS certificate via Let's Encrypt.
+From the project root you can use:
 
-### Notes
+```bash
+npm run install-all      # pip install + npm install
+npm run dev-backend      # Start FastAPI with --reload
+npm run dev-frontend     # Start React dev server
+npm run build-frontend   # Build React for production
+```
 
-- Make sure to set `NODE_ENV=production` so React builds optimized assets and the server enables production settings.
-- Monitor logs (`heroku logs --tail` or provider equivalent) and scale dynos/instances as needed.
+---
 
-Happy hosting!
+## Troubleshooting
 
-## License
+**MongoDB not connecting**
+- Make sure MongoDB is running on port 27017 before starting the backend
+- On Windows, the MongoDB service may fail if `%MONGO_DATA_PATH%` env var is not set — run `mongod.exe` directly with `--dbpath` instead
 
-MIT License
+**Port already in use**
+```bash
+# Kill process on port 5000 (Windows)
+netstat -ano | findstr :5000
+taskkill /PID <pid> /F
+```
+
+**Frontend can't reach backend**
+- Confirm backend is running on port 5000
+- Check CORS — `FRONTEND_URL` in `.env` must match the frontend origin
+
+**AI chat returns 503**
+- Add a valid `OPENAI_API_KEY` to `backend/.env` and restart the backend

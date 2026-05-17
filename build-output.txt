@@ -1,0 +1,5 @@
+﻿
+> finance-management-frontend@1.0.0 build
+> react-scripts build
+
+Creating an optimized production build...

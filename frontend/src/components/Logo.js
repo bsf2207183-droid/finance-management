@@ -20,7 +20,7 @@ const Logo = ({ containerClass = '', iconClass = 'w-8 h-8', textClass = 'text-xl
         </svg>
       </div>
       {!hideText && (
-        <span className={`ml-3 ${textClass}`}>Finance Tracker</span>
+        <span className={`ml-3 ${textClass}`}>Finance Management</span>
       )}
     </div>
   );

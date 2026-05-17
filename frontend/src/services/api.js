@@ -87,4 +87,9 @@ export const reportAPI = {
   getBalanceTrend: (params) => api.get('/reports/balance-trend', { params }),
 };
 
+// Chat API
+export const chatAPI = {
+  sendMessage: (message) => api.post('/chat', { message }),
+};
+
 export default api;

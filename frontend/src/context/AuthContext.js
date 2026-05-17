@@ -76,7 +76,7 @@ export const AuthProvider = ({ children }) => {
           dispatch({
             type: 'LOGIN_SUCCESS',
             payload: {
-              user: response.data.user,
+              user: response.data.data.user,
               token
             }
           });

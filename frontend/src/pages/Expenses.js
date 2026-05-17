@@ -71,6 +71,7 @@ const Expenses = () => {
 
   useEffect(() => {
     fetchExpenses({ page: currentPage, limit: 10 });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [currentPage]);
 
   const handleSearch = () => {
